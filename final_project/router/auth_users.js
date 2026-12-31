@@ -33,8 +33,42 @@ regd_users.post("/login", (req,res) => {
 
 // Add a book review
 regd_users.put("/auth/review/:isbn", (req, res) => {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+  const isbn = req.params.isbn;
+  const review = req.query.review;
+  const username = req.session.authorization.username;
+
+  if (!isbn || !review) {
+    return res.status(400).json({message: "ISBN and review are required"});
+  }
+
+  const book = books[isbn];
+  if (!book) {
+    return res.status(404).json({message: "Book not found"});
+  }
+
+  book.reviews[username] = review;
+  return res.status(200).send("Review added/updated successfully");
+});
+
+// Delete a book review
+regd_users.delete("/auth/review/:isbn", (req, res) => {
+  const isbn = req.params.isbn;
+  const username = req.session.authorization.username;
+
+  if (!isbn) {
+    return res.status(400).json({message: "ISBN is required"});
+  }
+  const book = books[isbn];
+  if (!book) {
+    return res.status(404).json({message: "Book not found"});
+  }
+
+  if (!book.reviews[username]) {
+    return res.status(404).json({message: "Review not found for this user"});
+  }
+
+  delete book.reviews[username];
+  return res.status(200).send("Review deleted successfully");
 });
 
 module.exports.authenticated = regd_users;
