@@ -6,7 +6,8 @@ const regd_users = express.Router();
 let users = [];
 
 const isValid = (username)=>{ //returns boolean
-//write code to check is the username is valid
+  const regex = /^[a-zA-Z0-9_]+$/;
+  return regex.test(username);
 }
 
 const authenticatedUser = (username,password)=>{ //returns boolean
